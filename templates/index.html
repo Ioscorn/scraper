@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium real-time dashboard UI for scraping advertiser and app names from the Meta Ads Library.">
+    <title>Meta Ads Library Scraper Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="shield-alert" class="icon-glow"></i>
+                </div>
+                <h1>MetaAdSpy</h1>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="section-title">Configuration</div>
+                <form id="scraper-form" class="config-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="search-query">
+                            <i data-lucide="search" class="form-label-icon"></i> Search Query
+                        </label>
+                        <input type="text" id="search-query" name="query" placeholder="e.g. vpn, games, fitness" required autocomplete="off">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="country-code">
+                                <i data-lucide="globe" class="form-label-icon"></i> Country
+                            </label>
+                            <select id="country-code" name="country">
+                                <option value="US" selected>Loading countries...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="max-pages">
+                                <i data-lucide="layers" class="form-label-icon"></i> Scrolls
+                            </label>
+                            <input type="number" id="max-pages" name="pages" min="1" max="20" value="3">
+                        </div>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="switch-container">
+                            <input type="checkbox" id="headless-browser" name="headless" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span class="checkbox-label" id="headless-label">Headless Mode</span>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary">
+                        <i data-lucide="play" class="btn-icon"></i> Start Scraping
+                    </button>
+                    
+                    <button type="button" id="stop-btn" class="btn btn-danger hidden">
+                        <i data-lucide="square" class="btn-icon"></i> Terminate Run
+                    </button>
+                </form>
+
+                <div class="section-title history-title">
+                    <span>Recent History</span>
+                    <button id="refresh-history-btn" title="Refresh History">
+                        <i data-lucide="rotate-cw"></i>
+                    </button>
+                </div>
+                <div class="history-list" id="history-container">
+                    <!-- History items will be loaded dynamically -->
+                    <div class="empty-history">No runs found.</div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title-wrapper">
+                    <h2>Scraper Control Dashboard</h2>
+                    <p class="subtitle">Extract and catalog active advertiser page names from the Meta Ads Library</p>
+                </div>
+                <div class="server-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Server Online</span>
+                </div>
+            </header>
+
+            <!-- Stats Overview Cards -->
+            <section class="stats-grid" id="stats-section">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i data-lucide="play-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-title">Total Scrapes Run</span>
+                        <h3 class="stat-value" id="stat-total-runs">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon emerald">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-title">Unique Names Found</span>
+                        <h3 class="stat-value" id="stat-total-names">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i data-lucide="search-code"></i>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-title">Last Search Query</span>
+                        <h3 class="stat-value" id="stat-last-query">-</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Workspace Area -->
+            <section class="workspace-area">
+                
+                <!-- State 1: Welcome/Empty state -->
+                <div class="workspace-card welcome-card" id="state-welcome">
+                    <div class="welcome-graphics">
+                        <div class="glow-circle"></div>
+                        <i data-lucide="database-zap" class="welcome-icon"></i>
+                    </div>
+                    <h3>Start Facebook Ads Data Extraction</h3>
+                    <p>Enter a query in the configuration sidebar to search Meta Ads Library. The system will launch a Playwright instance to bypass restrictions and capture advertiser page titles automatically.</p>
+                    <div class="quick-tips">
+                        <div class="tip-item">
+                            <i data-lucide="check-circle" class="tip-icon"></i>
+                            <span><strong>Live Logs:</strong> Watch browser actions in real-time.</span>
+                        </div>
+                        <div class="tip-item">
+                            <i data-lucide="check-circle" class="tip-icon"></i>
+                            <span><strong>Data Export:</strong> Download results directly in CSV format.</span>
+                        </div>
+                        <div class="tip-item">
+                            <i data-lucide="check-circle" class="tip-icon"></i>
+                            <span><strong>Lazy Scroll:</strong> Tweak the "Scrolls" slider to load more pages.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State 2: Progress Console -->
+                <div class="workspace-card console-card hidden" id="state-running">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <div class="pulse-indicator"></div>
+                            <h4>Real-Time Execution Console</h4>
+                        </div>
+                        <div class="header-actions">
+                            <span class="timer-badge" id="elapsed-timer">00:00</span>
+                        </div>
+                    </div>
+                    <div class="console-wrapper">
+                        <div class="console-log" id="console-output">
+                            <!-- Streamed logs go here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State 3: Results Display -->
+                <div class="workspace-card results-card hidden" id="state-results">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <i data-lucide="list" class="header-icon"></i>
+                            <h4 id="results-title">Scrape Results</h4>
+                        </div>
+                        <div class="header-actions">
+                            <a href="#" id="csv-download-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="download" class="btn-icon"></i> Export CSV
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Search Filter / Summary -->
+                    <div class="table-toolbar">
+                        <div class="toolbar-search">
+                            <i data-lucide="search" class="search-input-icon"></i>
+                            <input type="text" id="table-search" placeholder="Search filtered results...">
+                        </div>
+                        <div class="toolbar-summary" id="table-row-count">
+                            Showing 0 of 0 advertisers
+                        </div>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div class="table-wrapper">
+                        <table class="data-table" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Index</th>
+                                    <th>Advertiser / Page Name</th>
+                                    <th style="width: 150px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Results rows filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container" id="table-pagination">
+                        <button id="prev-page-btn" class="btn-page" disabled>
+                            <i data-lucide="chevron-left"></i> Previous
+                        </button>
+                        <span class="pagination-info" id="pagination-status">Page 1 of 1</span>
+                        <button id="next-page-btn" class="btn-page" disabled>
+                            Next <i data-lucide="chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Init icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
